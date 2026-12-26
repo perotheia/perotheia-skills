@@ -21,8 +21,9 @@ several boards (`ota`), or looking at a running board (`operate`).
 - A ground station that runs ([references/ground-station.md](references/ground-station.md)), and its address in
   `$THEIA_GS_URL`.
 - A runtime release for the board's ABI in the store, and for an app a signed package (`distribution`, `ota`).
-- A board with a Debian-like system (`apt`) or an `opkg` image, reachable by SSH, whose provisioning user accepts the
-  fleet's public SSH key and may use `sudo`. colony refuses every other kind of system.
+- A board with a Debian system (`apt`), reachable by SSH, whose provisioning user accepts the fleet's public SSH key
+  and may use `sudo`. colony's first task checks it and refuses every other kind of system before anything is laid on
+  it ("no apt on it"; opkg boards were dropped on 26 December 2026, as there is no platform for them).
 - Who may do this, and with which proof: see the guide `security`.
 
 ## Steps
@@ -119,5 +120,5 @@ station; every verb and option is in [references/fleet-cli.md](references/fleet-
   port, and a key at the host's own door. In the ground-station sources read, the page is served without `https` and
   `gs-api` has no port on the host. Which form your ground station has: ask before you connect.
 - **A first provision by command line.** `theia` has no verb for it; there is the page, the API, or colony itself.
-- **Boards with RPM packages.** colony knows `apt` and `opkg` only. How such a unit gets its base plane is not in these
-  sources (see Open in `distribution`).
+- **AGL units (RPM).** colony does not provision them: their base plane is in the image that Yocto builds, and their
+  updates are Mender bundles of RPMs (the IVX image's `ivx-bundle` update module). colony is for Debian rigs.

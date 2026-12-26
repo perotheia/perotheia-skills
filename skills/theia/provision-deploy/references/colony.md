@@ -33,7 +33,7 @@ sha256, renews the board's certificate, lays the modules and the launcher, makes
 (`theia-update first runtime-<version>`), writes the settings with the overrides of `deploy/config/`, installs the
 systemd unit `theia-supervisor` and starts it. The same runtime once more leaves a running app package in place.
 
-On an `opkg` board the OS packages and etcd are skipped and named at the end of the run.
+A board without `apt` is refused by the play's first task, before anything is laid on it.
 
 ## The web API (`colony-api`)
 
