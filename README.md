@@ -1,4 +1,4 @@
-# theia-skills
+# perotheia-skills
 
 What an agent needs to work on Theia (perotheia): the platform, its model language, a rig, a distribution, a fleet and
 its updates. It is written for agents that work **from the source tree**: nothing here installs Theia as packages on a
@@ -10,8 +10,8 @@ the agent reads only that guide.
 ## Use it
 
 ```sh
-git clone https://github.com/perotheia/theia-skills
-mkdir -p ~/.claude/skills && ln -sfn "$PWD/theia-skills/skills/theia" ~/.claude/skills/theia
+git clone https://github.com/perotheia/perotheia-skills
+mkdir -p ~/.claude/skills && ln -sfn "$PWD/perotheia-skills/skills/theia" ~/.claude/skills/theia
 ```
 
 For one workspace only, link it under that workspace's `.claude/skills/` in the same way.
