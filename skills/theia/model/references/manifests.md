@@ -1,0 +1,78 @@
+# Manifests: from the model to JSON
+
+How the model becomes the files a machine reads. How to write a rig is in the guide `rig`.
+
+## Two steps
+
+```sh
+artheia gen-manifest system/pilot/component.art manifest/pilot/manifest.py
+theia manifest pilot
+```
+
+### 1. `gen-manifest`: `.art` to Python
+
+| File | Content | When written |
+| --- | --- | --- |
+| `manifest.py` | `DEPLOYMENT`: one process per member of the cluster, its services, one application with the name of the package's last part; the defaults of params and config | every run |
+| `executor.py` | the supervisor's tree: `root`, below it one `<group>_sup` per cluster, below that the processes | refreshed while it is as generated or empty. After your first edit only with `--force` |
+
+Machines are left open. `rig.py` names them and binds each process to one.
+
+### 2. `theia manifest TARGET`: Python to JSON
+
+| Option | Meaning |
+| --- | --- |
+| `TARGET` | required: the directory below `manifest/` that holds `rig.py` |
+| `--attr NAME` | the object in `rig.py`. Default `RIG` |
+| `--out DIR` | default `dist/manifest` |
+| `--tipc-netid N` | the TIPC network id |
+
+In order it: checks TIPC addresses; runs
+`artheia serialize-manifest manifest.<target>.rig --attr RIG --rig-name <target> --out dist/manifest`, which validates
+first and writes nothing on an error; merges `deploy/config/<machine>/*.json` over the result; adds development
+certificates.
+
+| File | Content |
+| --- | --- |
+| `machines.json` | the machines with role and index, the rig's name, the applications |
+| `<machine>/machine.json` | architecture, OS, cores |
+| `<machine>/execution.json` | the processes and their Bazel targets |
+| `<machine>/service.json` | service instances and their addresses |
+| `<machine>/application.json` | the applications |
+| `<machine>/executor.json` | the supervisor's tree for this machine |
+| `<machine>/config/<process>.json` | static params |
+| `<machine>/config/config-defaults.json` | defaults of the stored config, for the first start |
+
+`serialize-manifest` alone also takes `--arch` and `--os`: one word for all machines, or a comma list, one per machine in
+the order of their names. Machine names must be unique, and the first machine must be the master.
+
+## Overrides
+
+Everything in `dist/manifest/` and `install/` is made again. A lasting change for one machine goes into
+`deploy/config/<machine>/<file>.json`, with only the keys that change:
+
+```json
+{"nodes": {"counter": {"enabled": false}}}
+```
+
+- For params the file has the name of the process (the member name in the cluster). `executor.json` is merged as well;
+  lists whose entries have a `name` are merged by that name.
+- `theia install` serializes again into `install/manifest/` and applies the same files. There, `${THEIA_WORKSPACE}` and
+  `${THEIA_ROOT}` in their strings become paths.
+
+## The AUTOSAR terms
+
+AUTOSAR Adaptive knows a design manifest (ARXML) and deployment manifests, and calls the step between them serialization.
+
+| AUTOSAR | Theia |
+| --- | --- |
+| design manifest | the `.art` model |
+| serialization | `artheia serialize-manifest` |
+| Machine, Execution, Service, Application Manifest | `machine.json`, `execution.json`, `service.json`, `application.json` |
+| service binding | the TIPC type and instance of a node |
+| Execution Management | the supervisor |
+| supervision by PHM | the supervisor watches heartbeats; the service `phm` keeps a fault state per entity and tells `sm` |
+
+AUTOSAR asks for "planned dynamics": the manifest fixes at deployment what may run. In Theia the supervisor starts only
+what its files declare. A command in a `StartChild` request is not used. Files below `/usr/lib/theia/tree.d/` can add
+groups; `theia-tree reload` takes them in.
