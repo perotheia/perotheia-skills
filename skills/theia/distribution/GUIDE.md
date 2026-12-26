@@ -122,7 +122,7 @@ A unit that runs an image (an AGL image on a board or in an emulator's guest) ge
 | What | Where | How |
 |---|---|---|
 | Theia's own packages, `theia-runtime` and `theia-services`, as RPM | the theia repository, branch `target/agl`: `rules/rpm.bzl` (the rule), `rules/rpmpack.py` (the same package from the same input, every time), `rules/pkg_stage.bzl` (the staging it shares with the `.deb` rule), `packaging/theia` | built with the image's SDK as the toolchain: `bazel build --config=agl //packaging/theia:rpms` |
-| into the image | the image's layer takes those packages as they are, unchanged | so a later `rpm -U` of Theia's own package replaces exactly the files the image laid |
+| into the image | the image's recipe unpacks Theia's RPM and packs **the same files** anew, under the same name and architecture. The files are unchanged; the package is not the same byte for byte | so a later `rpm -U` of Theia's own package replaces exactly the files the image laid |
 | the application, after the first installation | bundles of RPM packages through the update server and the bundle installer: the first one whole, the later ones partial | see the guide `ota` |
 | Theia's own update planes | the update modules `theia-swp` and `theia-release` | see the guide `ota` |
 
@@ -138,5 +138,6 @@ installed Theia are not ways of working for an agent.
 
 - **How do the settings of an app's own processes reach a board?** `theia manifest` writes `config/<process>.json`,
   but `release-swp` packs only the three tree files, and `theia-update` takes other settings from the runtime's
-  release.
+  release. This is an item for `release-swp`. It does not touch a unit with an image: there every program's own
+  files travel in its RPM.
 - **Does any board still take the `.deb` road?** See above.

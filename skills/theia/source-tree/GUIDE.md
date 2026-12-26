@@ -64,7 +64,7 @@ theia init --name pilot
 
 | `theia init` option | Effect |
 | --- | --- |
-| `--kind ws` | a workspace (default). Others: `package`, `lib`, `plugin` (guide `model`) |
+| `--kind ws` | a workspace (default). Others: `package`, `lib`, `plugin` (guide `model`); `plugin` needs `--id N` as well |
 | `--name NAME` | the application, its `.art` package and the manifest target. Default: the directory's name |
 | `--with-services` | also links the platform services into the workspace |
 | `--with-go` | also adds a Go module (guide `go`) |

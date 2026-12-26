@@ -16,7 +16,8 @@ or the Robot Framework tests (`test`). For the overview read `orient`.
 | --- | --- | --- |
 | Bazel | 9.1.0 (Bazelisk picks it by itself) | `.bazelversion` |
 | C++ | gcc of the host, C++17 | `.bazelrc`, the `copts` in the BUILD files |
-| nanopb | 0.4.9.1, fetched by Bazel | `MODULE.bazel` |
+| nanopb, the generator | 0.4.9.1, fetched by Bazel | `MODULE.bazel` |
+| nanopb, the headers (`pb.h`) | **the host's**: the generated `.pb.h` includes `<pb.h>` from the system, and `--config=linux` adds `-I/usr/include/nanopb` | `.bazelrc`; packages `nanopb libnanopb-dev` |
 | protobuf (for nanopb code) | 33.4, built by Bazel | `MODULE.bazel` |
 | `protoc` and `grpc_cpp_plugin` | the host's; they must match the host's `libprotobuf` | `services/com/BUILD.bazel` |
 | Go | 1.26.0, fetched by Bazel only for a Go target | `MODULE.bazel` |
@@ -24,7 +25,7 @@ or the Robot Framework tests (`test`). For the overview read `orient`.
 - The host libraries that CI installs on Ubuntu (`.github/workflows/selftest.yml`, job `user-flow`): `build-essential
   cmake pkg-config libboost-system-dev libboost-thread-dev libboost-random-dev libssl-dev libprotobuf-dev
   protobuf-compiler libgrpc++-dev protobuf-compiler-grpc libabsl-dev libcpprest-dev libnftables-dev libmnl-dev
-  libnl-3-dev libnl-route-3-dev`.
+  libnl-3-dev libnl-route-3-dev nanopb libnanopb-dev` (on Ubuntu 22.04 CI also links the nanopb headers into place: read the job).
 - Network access for the first build.
 
 ## Steps
@@ -138,6 +139,7 @@ Bazel ends without an error and the program is in `bazel-bin/`. The scenario of 
 | What you see | Cause | Do |
 | --- | --- | --- |
 | etcd or `per` does not build, no `CMakeLists.txt` | the submodule `third_party/etcd-cpp-apiv3` is empty | `git submodule update --init third_party/etcd-cpp-apiv3` |
+| `pb.h: No such file or directory` | the host has no nanopb headers | install `nanopb libnanopb-dev` |
 | `Could not find artheia CLI` | a rig is declared and the venv is missing or not in `PATH` | make the venv, `source env.sh` |
 | `artheia serialize-manifest ... failed` while loading | an error in the rig module | run that command alone and read its message |
 | `name 'set' is not defined` in `cc_toolchain_config` | the workspace's `.bazelversion` is older than Theia's | run `theia init` again there |

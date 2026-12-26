@@ -107,6 +107,16 @@ and 60.
 
 - `theia-update record` prints the board's record from the vehicle's shared store. The update never waits for that store.
 
+## A unit with an image takes the bundle, not this
+
+Everything above is `theia-update`: release folders on a board that colony brought in. **A unit that runs an image
+(AGL, a board or an emulator's guest) does not use `theia-update` for its software.** It takes one kind of update,
+the bundle: RPM packages (Theia's own, the application, its libraries, plugins, and one configuration package for
+each target), the first one whole and the later ones partial. The installer lays them with `rpm`, restarts the
+units, reloads the tree and checks every group with `theia-tree reload --check` (guide `diagnose` for its exit
+codes). So such a unit gets its next runtime as a package of the bundle. How the installer works belongs to the
+image's own skill, not to this one: read it there.
+
 ## Traps
 
 - **A package without a signature is made with only a warning**, and a board of a fleet refuses it.
@@ -116,8 +126,8 @@ and 60.
 - **A slow start needs `--gate`.** A program that loads for longer than 60 seconds sends the update back.
 - **Nothing asks whether the vehicle is parked.** `theia-state --is PARKED` answers that for a script on the board
   (0 yes, 1 no, 3 no answer).
-- **A plugin** (its file in `/usr/lib/theia/tree.d`) outlives an update, but is not part of the check. Look with
-  `theia-tree list` after an update.
+- **A plugin** (its file in `/usr/lib/theia/tree.d`) outlives a `theia-update` update, but is not part of its check.
+  Look with `theia-tree list` after an update. With the bundle every group is checked, a plugin's included.
 - **A package from before runtime 0.3.4** whose tree starts `vucm` is refused: build it again.
 - **Several boards:** no go within 20 minutes takes all back; a board that hears nothing for 30 minutes goes back by
   itself. Power lost between a board's go and its commit leaves that board on the former release: the update ends as
@@ -134,5 +144,4 @@ and 60.
 
 - **An update that brings a plugin** is not built: `theia-update` lays no file in `/usr/lib/theia/tree.d`.
 - **Packages of the board's system (RPM or `.deb`)** are not touched by `theia-update`; it only reads the version of the
-  installed `theia-runtime` (`dpkg-query`, then `rpm`, then `opkg`). How an RPM unit gets its next runtime: question for the
-  theia agent.
+  installed `theia-runtime` (`dpkg-query`, then `rpm`, then `opkg`).

@@ -38,7 +38,7 @@ Three faults in an installer came from reading 3 as "does not run".
 2. Know the limit: a supervisor allows 3 restarts in 5 seconds. A fourth ends the supervisor itself
    ("engine loop exited (rc=1)"); systemd starts it again, and it starts every group anew. So one program that
    falls four times quickly looks like "everything restarted".
-3. Know the old fault: a supervisor up to 0.3.4 hears no heartbeat while it stops many children at once (about a
+3. Know the old fault: a supervisor built before commit 6ffea336 (the version number does not tell: builds with and without the fix are both called 0.3.4) hears no heartbeat while it stops many children at once (about a
    second for each). Restart every group at the same moment and it takes its services for dead and gives up.
    From the fix on (commit 6ffea336: a child is ended for its silence only while the others are heard) this is
    gone. On an older one: restart the groups one after another, a couple of seconds apart, and ask
