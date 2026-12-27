@@ -245,7 +245,9 @@ theia-tree list                   # every file, its version, and why one is refu
   installed file is refused. `theia-tree list` shows an installed file as `/var/lib/theia/tree.d/NAME.json`.
 - `"user": "NAME"` runs a child as that user, with its groups, `HOME`, `USER` and `LOGNAME`, `CAP_SYS_NICE` and
   `no_new_privs`. A file may name only a user of the root's `"child_users": [...]` in `executor.json`, never root; the
-  supervisor needs `cap_setuid,cap_setgid` (theia-runtime's postinst sets them). Without `user`: the supervisor's.
+  supervisor needs `cap_setuid,cap_setgid` (theia-runtime's postinst sets them). Without `user`: the supervisor's;
+  but when `child_users` names any, every child of a file must have one (Theia `8e53cb35`): a child of the supervisor's
+  own user could write its install and its control groups, and pass for another child.
 - `"rtprio_limit": N` (0 to 99) is the child's `RLIMIT_RTPRIO`, for a program that raises its own threads (PipeWire's
   module-rt). Over the supervisor's own hard limit the child does not start; raise that in the supervisor's unit.
 - `theia-tree restart NAME` starts a child or a group again, also a `temporary` one that has ended: what a udev rule
