@@ -203,7 +203,8 @@ counts is restarted for ever, as in any group.
 
 ## A group that comes with a package: the files of the tree
 
-A plugin does not change `executor.json`. What it runs is one file, `/usr/lib/theia/tree.d/NAME.json`, and
+A plugin does not change `executor.json`. What it runs is one file, `/usr/lib/theia/tree.d/NAME.json` when the
+image brings it, `/var/lib/theia/tree.d/NAME.json` when it is installed on the board (Theia `62fe5ec3` or later), and
 whoever lays it tells the supervisor to look (today by hand or the plugin's package; `theia-update` is to do
 it when an update brings plugins, which is not built yet). An image with a fixed set of plugins lays their files itself, as
 files of its own packages; `theia-update` takes away only what it laid.
@@ -240,6 +241,15 @@ theia-tree list                   # every file, its version, and why one is refu
   names another folder for a test; there they may be the supervisor's own user's too, and the log says so.
 - A changed `executor.json` is not taken by a reload, which then refuses as a whole: restart the supervisor.
 - When an image is built: `theia-tree check EXECUTOR_JSON /usr/lib/theia/tree.d ROOTFS`.
+- The two folders are read in that order, by the same rules: a name the image's folder has is the image's, and the
+  installed file is refused. `theia-tree list` shows an installed file as `/var/lib/theia/tree.d/NAME.json`.
+- `"user": "NAME"` runs a child as that user, with its groups, `HOME`, `USER` and `LOGNAME`, `CAP_SYS_NICE` and
+  `no_new_privs`. A file may name only a user of the root's `"child_users": [...]` in `executor.json`, never root; the
+  supervisor needs `cap_setuid,cap_setgid` (theia-runtime's postinst sets them). Without `user`: the supervisor's.
+- `"rtprio_limit": N` (0 to 99) is the child's `RLIMIT_RTPRIO`, for a program that raises its own threads (PipeWire's
+  module-rt). Over the supervisor's own hard limit the child does not start; raise that in the supervisor's unit.
+- `theia-tree restart NAME` starts a child or a group again, also a `temporary` one that has ended: what a udev rule
+  calls when a device comes.
 
 ## How much memory a child may use: `memory_max_bytes`
 
