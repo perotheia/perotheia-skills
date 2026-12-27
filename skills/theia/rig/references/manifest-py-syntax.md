@@ -250,6 +250,14 @@ theia-tree list                   # every file, its version, and why one is refu
   module-rt). Over the supervisor's own hard limit the child does not start; raise that in the supervisor's unit.
 - `theia-tree restart NAME` starts a child or a group again, also a `temporary` one that has ended: what a udev rule
   calls when a device comes.
+- More words of a child (Theia `7b073aa5`, packages 0.3.6), each what a systemd unit said:
+  `"sys_nice": true` (CAP_SYS_NICE; off by default for a child with a `user`), `"env_files": ["-/etc/x.env"]`
+  (NAME=VALUE, root's alone, read at each start; `$NAME` / `${NAME}` in an argument is replaced when the child's env or
+  these files set NAME, any other `$` is left to the program), `"umask": "0077"`, `"core": false`,
+  `"address_families": ["unix", "inet"]` (any other socket fails, by seccomp), `"needs_path": "/dev/x"` (waits for it,
+  spends no restart, is not missing at boot). A group's `"retry_after_s": N` starts it again N s after it gave up.
+- A child exiting with 78 (its TIPC address is served by another process) is not restarted. With `memory_max_bytes`
+  its swap is 0. No mount namespace: what a child may write is what its own user may write.
 
 ## How much memory a child may use: `memory_max_bytes`
 
