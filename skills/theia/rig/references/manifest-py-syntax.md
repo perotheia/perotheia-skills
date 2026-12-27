@@ -247,7 +247,9 @@ theia-tree list                   # every file, its version, and why one is refu
   `no_new_privs`. A file may name only a user of the root's `"child_users": [...]` in `executor.json`, never root; the
   supervisor needs `cap_setuid,cap_setgid` (theia-runtime's postinst sets them). Without `user`: the supervisor's;
   but when `child_users` names any, every child of a file must have one (Theia `8e53cb35`): a child of the supervisor's
-  own user could write its install and its control groups, and pass for another child.
+  own user could write its install and its control groups, and pass for another child. A group's own users need no
+  listing: the one called like the group, and `GROUP.SOMETHING`. A file in `/var/lib/theia/tree.d` always names a
+  user, and only its group's own (the installer makes it).
 - `"rtprio_limit": N` (0 to 99) is the child's `RLIMIT_RTPRIO`, for a program that raises its own threads (PipeWire's
   module-rt). Over the supervisor's own hard limit the child does not start; raise that in the supervisor's unit.
 - `theia-tree restart NAME` starts a child or a group again, also a `temporary` one that has ended: what a udev rule
@@ -256,7 +258,7 @@ theia-tree list                   # every file, its version, and why one is refu
   `"sys_nice": true` (CAP_SYS_NICE; off by default for a child with a `user`), `"env_files": ["-/etc/x.env"]`
   (NAME=VALUE, root's alone, read at each start; `$NAME` / `${NAME}` in an argument is replaced when the child's env or
   these files set NAME, any other `$` is left to the program), `"umask": "0077"`, `"core": false`,
-  `"address_families": ["unix", "inet"]` (any other socket fails, by seccomp), `"needs_path": "/dev/x"` (waits for it,
+  `"address_families": ["unix", "inet"]` (any other socket fails, by seccomp), `"needs_path": "/dev/x"` or a list (waits for all,
   spends no restart, is not missing at boot). A group's `"retry_after_s": N` starts it again N s after it gave up.
 - A child exiting with 78 (its TIPC address is served by another process) is not restarted. With `memory_max_bytes`
   its swap is 0. No mount namespace: what a child may write is what its own user may write.
