@@ -249,7 +249,8 @@ theia-tree list                   # every file, its version, and why one is refu
   but when `child_users` names any, every child of a file must have one (Theia `8e53cb35`): a child of the supervisor's
   own user could write its install and its control groups, and pass for another child. A group's own users need no
   listing: the one called like the group, and `GROUP.SOMETHING`. A file in `/var/lib/theia/tree.d` always names a
-  user, and only its group's own (the installer makes it).
+  user, and only its group's own (the installer makes it). The supervisor needs `cap_kill` beside `cap_setuid` and
+  `cap_setgid` to stop such a child (theia-runtime 0.3.8 sets it); without it, it refuses to start one.
 - `"rtprio_limit": N` (0 to 99) is the child's `RLIMIT_RTPRIO`, for a program that raises its own threads (PipeWire's
   module-rt). Over the supervisor's own hard limit the child does not start; raise that in the supervisor's unit.
 - `theia-tree restart NAME` starts a child or a group again, also a `temporary` one that has ended: what a udev rule
